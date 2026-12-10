@@ -1,0 +1,106 @@
+<% html_title(l(:label_redmine_about)) %>
+<% content_for :header_tags do %>
+  <%= stylesheet_link_tag 'about', plugin: 'redmine_about' %>
+<% end %>
+
+<div class="contextual">
+  <%= link_to l(:label_information_plural), { controller: 'admin', action: 'info' }, class: 'icon icon-help' %>
+</div>
+
+<h2><%= l(:label_redmine_about) %></h2>
+
+<div class="box about-header">
+  <% if @build.present? %>
+    <div class="about-version">
+      <span class="about-caption"><%= l(:label_redmine_about_version) %></span>
+      <strong class="about-version-number"><%= @version || '—' %></strong>
+      <% if @build.development? %><span class="about-badge"><%= l(:label_redmine_about_dev_build) %></span><% end %>
+      <div class="about-build">
+        <%= l(:label_redmine_about_build) %>
+        <% if @build.revision && @build.revision_url %>
+          <%= link_to @build.revision, @build.revision_url, class: 'about-mono', target: '_blank', rel: 'noopener' %>
+        <% else %>
+          <span class="about-mono"><%= @build.revision || '—' %></span>
+        <% end %>
+      </div>
+    </div>
+    <dl class="about-facts">
+      <div><dt><%= l(:label_redmine_about_built) %></dt><dd><%= @build.built_at ? format_time(@build.built_at) : '—' %></dd></div>
+      <div><dt><%= l(:label_redmine_about_started) %></dt><dd><%= format_time(@booted_at) %></dd></div>
+      <div><dt><%= l(:label_redmine_about_uptime) %></dt><dd><%= distance_of_time_in_words(@booted_at, Time.current) %></dd></div>
+      <div><dt><%= l(:label_redmine_about_redmine_base) %></dt><dd><%= @build.redmine_base || '—' %></dd></div>
+    </dl>
+  <% else %>
+    <p class="nodata about-missing"><%= l(:text_redmine_about_no_build_info) %></p>
+    <dl class="about-facts">
+      <div><dt><%= l(:label_redmine_about_started) %></dt><dd><%= format_time(@booted_at) %></dd></div>
+      <div><dt><%= l(:label_redmine_about_uptime) %></dt><dd><%= distance_of_time_in_words(@booted_at, Time.current) %></dd></div>
+    </dl>
+  <% end %>
+</div>
+
+<% if @current_release %>
+  <div class="box about-release" id="whats-new">
+    <h3>
+      <%= @current_release.unreleased? ? l(:label_redmine_about_unreleased) : l(:label_redmine_about_whats_new, version: @current_release.version) %>
+      <% if @current_release.date %><span class="about-date"><%= format_date(@current_release.date.to_date) %></span><% end %>
+    </h3>
+    <div class="wiki"><%= about_markdown(@current_release.markdown) %></div>
+  </div>
+<% end %>
+
+<div class="splitcontent">
+  <div class="splitcontentleft">
+    <h3><%= l(:label_redmine_about_runtime) %></h3>
+    <table class="list about-pairs">
+      <tbody>
+        <% @runtime.each do |label, value| %>
+          <tr><th><%= l(label) %></th><td><%= value.presence || '—' %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <div class="splitcontentright">
+    <h3><%= l(:label_plugins) %></h3>
+    <table class="list about-plugins">
+      <thead>
+        <tr><th><%= l(:field_name) %></th><th><%= l(:label_redmine_about_running) %></th><th><%= l(:label_redmine_about_built_from) %></th></tr>
+      </thead>
+      <tbody>
+        <% @plugins.each do |p| %>
+          <tr class="<%= 'about-differs' if p[:differs] || p[:version].nil? %>">
+            <td class="name" title="<%= p[:id] %>"><%= p[:name] %></td>
+            <td><%= p[:version] || l(:label_redmine_about_not_loaded) %></td>
+            <td>
+              <% if (b = p[:built]) %>
+                <% if b.version && p[:differs] %><span title="<%= l(:text_redmine_about_differs) %>"><%= b.version %></span> · <% end %>
+                <% if b.revision && b.url %>
+                  <%= link_to b.revision, b.url, class: 'about-mono', target: '_blank', rel: 'noopener' %>
+                <% else %>
+                  <span class="about-mono"><%= b.revision || '—' %></span>
+                <% end %>
+              <% else %>
+                <span title="<%= l(:text_redmine_about_not_in_image) %>">—</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if @older_releases.any? %>
+  <h3><%= l(:label_redmine_about_change_log) %></h3>
+  <% @older_releases.each do |r| %>
+    <details class="box about-older">
+      <summary>
+        <strong><%= r.unreleased? ? l(:label_redmine_about_unreleased) : r.version %></strong>
+        <% if r.date %><span class="about-date"><%= format_date(r.date.to_date) %></span><% end %>
+      </summary>
+      <div class="wiki"><%= about_markdown(r.markdown) %></div>
+    </details>
+  <% end %>
+<% elsif @changelog.empty? %>
+  <p class="nodata"><%= l(:text_redmine_about_no_changelog) %></p>
+<% end %>
