@@ -14,12 +14,16 @@ REDMINE_ABOUT_BOOTED_AT = Time.current unless defined?(REDMINE_ABOUT_BOOTED_AT)
 Redmine::Plugin.register :redmine_about do
   name 'Redmine About plugin'
   author 'Rick Barrette'
-  description "An admin About page: the image's version, build, run time and change log"
-  version '2026.12.1'
+  description "An admin About page: the image's version, build, run time and change log; a What's new dialog after each update"
+  version '2026.12.2'
   url 'https://github.com/rickbarrette/redmine_about'
   author_url 'https://barrettefabrication.com'
   requires_redmine version_or_higher: '7.0.0'
 
+  settings default: { 'whats_new' => '1' }, partial: 'settings/redmine_about'
+
   menu :admin_menu, :redmine_about, { controller: 'redmine_about', action: 'show' },
        caption: :label_redmine_about, icon: 'help', html: { class: 'icon' }, last: true
 end
+
+RedmineAbout::Hooks

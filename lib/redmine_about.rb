@@ -14,6 +14,12 @@ module RedmineAbout
     Pathname(ENV['REDMINE_ABOUT_DIR'].presence || Rails.root.join('config', 'image_info'))
   end
 
+  # The change log is Markdown whatever the site's text formatting is. Redmine's CommonMark
+  # formatter sanitizes its output.
+  def self.markdown_html(text)
+    Redmine::WikiFormatting.to_html('common_mark', text.to_s).html_safe # rubocop:disable Rails/OutputSafety
+  end
+
   def self.booted_at
     defined?(REDMINE_ABOUT_BOOTED_AT) ? REDMINE_ABOUT_BOOTED_AT : Time.current
   end

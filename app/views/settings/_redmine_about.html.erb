@@ -1,0 +1,6 @@
+<p>
+  <label for="settings_whats_new"><%= l(:setting_redmine_about_whats_new) %></label>
+  <%= hidden_field_tag 'settings[whats_new]', '0', id: nil %>
+  <%= check_box_tag 'settings[whats_new]', '1', settings['whats_new'].to_s != '0', id: 'settings_whats_new' %>
+  <em class="info"><%= l(:text_redmine_about_whats_new_info) %></em>
+</p>

@@ -2,7 +2,7 @@
 
 An **Administration › About** page for a Redmine Docker image: the image's own version, build commit, build date, how long Redmine has been running, the plugins it runs, and the image's change log.
 
-Admins only. It needs Redmine 7.
+The page is for admins only. Every user gets a **What's new** dialog once after each update. It needs Redmine 7.
 
 ## What it shows
 
@@ -10,6 +10,14 @@ Admins only. It needs Redmine 7.
 * **What's new**: the change log section for the running version. Development builds show the `## Unreleased` section when it has notes. Earlier sections are folded underneath.
 * **Runtime**: Redmine, Ruby, Rails, database, web server, environment, host and pandoc versions. For Redmine's own checks, follow the Information link.
 * **Plugins**: each running plugin's version next to the commit the image was built from. A plugin running a different version than the image was built with (for example a development plugins folder) is highlighted.
+
+## What's new dialog
+
+The first page each signed-in user opens after the image changes shows the running version's change log section in a dialog, once. New users see it after their first sign-in. Admins also get a link to the full change log. It's left off the sign-in, password and two-factor pages, and off the About page itself.
+
+What a user last saw is kept in their preferences, keyed on the version and the text of its notes. Editing a release's notes in a rebuild, or adding to a development build's `## Unreleased` section, shows the dialog again. Images without build information or without a change log section for their version show nothing.
+
+Turn it off in **Administration › Plugins › Redmine About plugin › Configure**.
 
 ## Where the information comes from
 

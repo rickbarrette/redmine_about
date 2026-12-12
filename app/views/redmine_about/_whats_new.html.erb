@@ -1,0 +1,25 @@
+<%= stylesheet_link_tag 'about', plugin: 'redmine_about' %>
+<dialog id="about-whats-new" class="about-whats-new" aria-labelledby="about-whats-new-title">
+  <div class="about-whats-new-head">
+    <h3 id="about-whats-new-title">
+      <%= notes.release.unreleased? ? l(:label_redmine_about_unreleased) : l(:label_redmine_about_whats_new, version: notes.release.version) %>
+      <% if notes.release.date %><span class="about-date"><%= format_date(notes.release.date.to_date) %></span><% end %>
+    </h3>
+  </div>
+  <div class="about-whats-new-body wiki"><%= RedmineAbout.markdown_html(notes.release.markdown) %></div>
+  <form method="dialog" class="about-whats-new-buttons">
+    <% if User.current.admin? %>
+      <%= link_to l(:label_redmine_about_full_change_log), redmine_about_path, class: 'about-whats-new-more' %>
+    <% end %>
+    <button type="submit" autofocus><%= l(:button_redmine_about_got_it) %></button>
+  </form>
+</dialog>
+<%= javascript_tag do %>
+  (function() {
+    var d = document.getElementById('about-whats-new');
+    if (!d || typeof d.showModal !== 'function') return;
+    d.addEventListener('click', function(e) { if (e.target === d) d.close(); });
+    d.showModal();
+    d.querySelector('.about-whats-new-body').scrollTop = 0;
+  })();
+<% end %>

@@ -27,3 +27,7 @@ en:
   text_redmine_about_no_changelog: "This image has no change log."
   text_redmine_about_differs: "The image was built with this version; a different one is running (a development plugin folder)."
   text_redmine_about_not_in_image: "Not part of the image build (a development plugin folder)."
+  label_redmine_about_full_change_log: "Full change log"
+  button_redmine_about_got_it: "Got it"
+  setting_redmine_about_whats_new: "Show what's new after an update"
+  text_redmine_about_whats_new_info: "Each user sees the running version's change log once, on the first page they open after the image is updated (new users after their first sign-in)."

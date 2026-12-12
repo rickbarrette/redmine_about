@@ -9,9 +9,7 @@
 #THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 module RedmineAboutHelper
-  # The change log is Markdown whatever the site's text formatting is. Redmine's CommonMark
-  # formatter sanitizes its output.
   def about_markdown(text)
-    Redmine::WikiFormatting.to_html('common_mark', text.to_s).html_safe # rubocop:disable Rails/OutputSafety
+    RedmineAbout.markdown_html(text)
   end
 end
