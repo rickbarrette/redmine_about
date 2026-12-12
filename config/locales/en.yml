@@ -3,6 +3,7 @@ en:
   label_redmine_about_version: "Version"
   label_redmine_about_dev_build: "development build"
   label_redmine_about_build: "Build"
+  label_redmine_about_source: "Source"
   label_redmine_about_built: "Built"
   label_redmine_about_started: "Started"
   label_redmine_about_uptime: "Running for"

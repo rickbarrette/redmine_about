@@ -15,8 +15,18 @@
       <span class="about-caption"><%= l(:label_redmine_about_version) %></span>
       <strong class="about-version-number"><%= @version || '—' %></strong>
       <% if @build.development? %><span class="about-badge"><%= l(:label_redmine_about_dev_build) %></span><% end %>
+      <% if @build.image_tag %>
+        <div class="about-build">
+          <%= l(:label_redmine_about_build) %>
+          <% if @build.image_url %>
+            <%= link_to @build.image_tag, @build.image_url, class: 'about-mono', title: @build.image, target: '_blank', rel: 'noopener' %>
+          <% else %>
+            <span class="about-mono" title="<%= @build.image %>"><%= @build.image_tag %></span>
+          <% end %>
+        </div>
+      <% end %>
       <div class="about-build">
-        <%= l(:label_redmine_about_build) %>
+        <%= @build.image_tag ? l(:label_redmine_about_source) : l(:label_redmine_about_build) %>
         <% if @build.revision && @build.revision_url %>
           <%= link_to @build.revision, @build.revision_url, class: 'about-mono', target: '_blank', rel: 'noopener' %>
         <% else %>

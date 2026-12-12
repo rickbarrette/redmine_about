@@ -27,7 +27,9 @@ module RedmineAboutTestHelper
 
   def sample_build(**overrides)
     {
-      'version' => '2026.12.0', 'revision' => 'abc1234',
+      'version' => '2026.12.0', 'image' => 'example/redmine:7.0.4-20261210-1405',
+      'image_url' => 'https://hub.docker.com/r/example/redmine/tags?name=7.0.4-20261210-1405',
+      'revision' => 'abc1234',
       'revision_url' => 'https://git.example.com/osor/redmine_docker/commit/abc1234',
       'built_at' => '2026-12-10T14:05:00Z', 'channel' => 'latest', 'redmine_base' => '7.0.4',
       'plugins' => [{ 'name' => 'redmine_about', 'version' => '2026.12.0', 'revision' => 'def5678',

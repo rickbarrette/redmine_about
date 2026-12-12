@@ -21,6 +21,9 @@ class RedmineAboutControllerTest < Redmine::ControllerTest
     end
     assert_response :success
     assert_select '.about-version-number', text: '2026.12.0'
+    assert_select '.about-build', text: /Build\s+7.0.4-20261210-1405/
+    assert_select 'a[href=?]', 'https://hub.docker.com/r/example/redmine/tags?name=7.0.4-20261210-1405'
+    assert_select '.about-build', text: /Source\s+abc1234/
     assert_select 'a[href=?]', 'https://git.example.com/osor/redmine_docker/commit/abc1234', text: 'abc1234'
     assert_select '#whats-new h3', text: /What's new in 2026.12.0/
     assert_select '#whats-new .wiki strong', text: 'release'
@@ -28,6 +31,14 @@ class RedmineAboutControllerTest < Redmine::ControllerTest
     assert_select 'table.about-plugins td.name', text: 'Redmine About plugin'
     assert_select 'details.about-older summary strong', text: '2026.12.1'
     assert_select '#admin-menu a.redmine-about.selected'
+  end
+
+  def test_older_build_info_without_image_shows_commit_as_build
+    @request.session[:user_id] = 1
+    with_info_dir(build: sample_build(image: nil, image_url: nil)) do
+      get :show
+    end
+    assert_select '.about-build', count: 1, text: /Build\s+abc1234/
   end
 
   def test_dev_build_shows_unreleased_notes

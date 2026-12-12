@@ -19,6 +19,8 @@ class RedmineAbout::BuildInfoTest < ActiveSupport::TestCase
       assert info.present?
       assert_equal '2026.12.0', info.version
       assert_equal 'abc1234', info.revision
+      assert_equal 'example/redmine:7.0.4-20261210-1405', info.image
+      assert_equal '7.0.4-20261210-1405', info.image_tag
       assert_equal Time.utc(2026, 12, 10, 14, 5), info.built_at
       assert_equal '7.0.4', info.redmine_base
       refute info.development?

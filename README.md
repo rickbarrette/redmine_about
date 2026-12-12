@@ -6,7 +6,7 @@ Admins only. It needs Redmine 7.
 
 ## What it shows
 
-* **Version and build**: the image version (for example `2026.12.0`, or `2026.12.0-dev` for a development build), the build's commit (linked), when the image was built, when this process started, how long it's been running, and the Redmine base image.
+* **Version and build**: the image version (for example `2026.12.0`, or `2026.12.0-dev` for a development build), the build (the image's timestamped tag, such as `7.0.4-20261210-1405`, linked to its registry page: an image can't contain its own digest, so this unique, never-reused tag stands in for it), the commit it was built from (linked), when the image was built, when this process started, how long it's been running, and the Redmine base image.
 * **What's new**: the change log section for the running version. Development builds show the `## Unreleased` section when it has notes. Earlier sections are folded underneath.
 * **Runtime**: Redmine, Ruby, Rails, database, web server, environment, host and pandoc versions. For Redmine's own checks, follow the Information link.
 * **Plugins**: each running plugin's version next to the commit the image was built from. A plugin running a different version than the image was built with (for example a development plugins folder) is highlighted.
@@ -20,6 +20,8 @@ The plugin keeps no data. The image build puts two files in `config/image_info/`
 ```json
 {
   "version": "2026.12.0",
+  "image": "you/redmine:7.0.4-20261210-1405",
+  "image_url": "https://hub.docker.com/r/you/redmine/tags?name=7.0.4-20261210-1405",
   "revision": "abc1234",
   "revision_url": "https://git.example.com/you/redmine-image/commit/abc1234…",
   "built_at": "2026-12-10T14:05:00Z",

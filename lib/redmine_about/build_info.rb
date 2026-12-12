@@ -14,7 +14,7 @@ module RedmineAbout
   class BuildInfo
     Plugin = Struct.new(:name, :version, :revision, :url, keyword_init: true)
 
-    attr_reader :version, :revision, :revision_url, :built_at, :channel, :redmine_base, :plugins
+    attr_reader :version, :image, :image_url, :revision, :revision_url, :built_at, :channel, :redmine_base, :plugins
 
     def self.load(dir = RedmineAbout.info_dir)
       path = Pathname(dir).join('build.json')
@@ -28,6 +28,8 @@ module RedmineAbout
       data = data.is_a?(Hash) ? data : {}
       @present = data.any?
       @version = data['version'].presence
+      @image = data['image'].presence
+      @image_url = safe_url(data['image_url'])
       @revision = data['revision'].presence
       @revision_url = safe_url(data['revision_url'])
       @built_at = parse_time(data['built_at'])
@@ -41,6 +43,10 @@ module RedmineAbout
     end
 
     def present? = @present
+
+    # The image's build id: its timestamped tag (repo:7.0.4-20261211-2151), which names exactly one
+    # image. An image can't contain its own digest, so this is the closest thing to it.
+    def image_tag = image&.split(':', 2)&.last
 
     def development? = channel == 'development'
 
