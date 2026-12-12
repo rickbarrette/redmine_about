@@ -36,3 +36,13 @@ dialog.about-whats-new::backdrop { background: rgba(0, 0, 0, 0.5); }
 }
 .about-whats-new-more { margin-right: auto; }
 .about-whats-new-buttons button { min-width: 6em; }
+.about-whats-new-updated { margin: 4px 0 0; font-size: 0.9em; color: var(--oc-gray-7); }
+.about-whats-new li.about-new {
+  margin-left: -8px; padding: 2px 6px; border-left: 3px solid var(--oc-yellow-6);
+  background: rgba(var(--oc-yellow-2-rgb, 255, 236, 153), 0.45); border-radius: 0 4px 4px 0;
+}
+html.dark-mode .about-whats-new li.about-new { background: rgba(250, 176, 5, 0.12); }
+.about-new-badge {
+  display: inline-block; margin-right: 0.4em; padding: 0 5px; border-radius: 3px; vertical-align: 1px;
+  background: var(--oc-yellow-6); color: #212529; font-size: 0.75em; font-weight: bold; text-transform: uppercase;
+}

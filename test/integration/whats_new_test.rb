@@ -33,7 +33,7 @@ class WhatsNewTest < Redmine::IntegrationTest
     end
   end
 
-  def test_shown_again_for_a_new_version_or_changed_notes
+  def test_shown_again_for_a_new_version_or_folded_in_items
     with_info_dir(build: sample_build, changelog: SAMPLE_CHANGELOG) do |dir|
       log_user('jsmith', 'jsmith')
       get '/projects'
@@ -44,10 +44,18 @@ class WhatsNewTest < Redmine::IntegrationTest
       get '/projects'
       assert_select 'dialog#about-whats-new h3', text: /2026.12.1/
 
-      File.write(File.join(dir, 'CHANGELOG.md'), SAMPLE_CHANGELOG.sub('- Second release', '- Second release, fixed'))
+      assert_select 'dialog#about-whats-new .about-whats-new-updated', 0
+      assert_select 'dialog#about-whats-new li.about-new', 0
+
+      File.write(File.join(dir, 'CHANGELOG.md'), SAMPLE_CHANGELOG.sub('- Second release', "- Second release\n- Folded in"))
       bump_mtime(dir)
       get '/projects'
-      assert_select 'dialog#about-whats-new .wiki', text: /fixed/
+      assert_select 'dialog#about-whats-new .about-whats-new-updated'
+      assert_select 'dialog#about-whats-new li.about-new', count: 1, text: /Folded in/
+      assert_select 'dialog#about-whats-new li.about-new .about-new-badge', text: 'New'
+
+      get '/projects'
+      assert_select 'dialog#about-whats-new', 0
     end
   end
 

@@ -20,11 +20,11 @@ module RedmineAbout
       return '' unless controller.request.get? && !controller.request.xhr?
 
       user = User.current
-      notes = WhatsNew.unseen_for(user)
-      return '' unless notes
+      unseen = WhatsNew.unseen_for(user)
+      return '' unless unseen
 
-      html = context[:hook_caller].render(partial: 'redmine_about/whats_new', locals: { notes: notes })
-      WhatsNew.mark_seen(user, notes)
+      html = context[:hook_caller].render(partial: 'redmine_about/whats_new', locals: { unseen: unseen })
+      WhatsNew.mark_seen(user, unseen.notes)
       html
     rescue StandardError => e
       Rails.logger.warn("[redmine_about] what's new: #{e.class}: #{e.message}")

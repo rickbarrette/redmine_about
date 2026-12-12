@@ -1,12 +1,16 @@
 <%= stylesheet_link_tag 'about', plugin: 'redmine_about' %>
+<% notes = unseen.notes %>
 <dialog id="about-whats-new" class="about-whats-new" aria-labelledby="about-whats-new-title">
   <div class="about-whats-new-head">
     <h3 id="about-whats-new-title">
       <%= notes.release.unreleased? ? l(:label_redmine_about_unreleased) : l(:label_redmine_about_whats_new, version: notes.release.version) %>
       <% if notes.release.date %><span class="about-date"><%= format_date(notes.release.date.to_date) %></span><% end %>
     </h3>
+    <% if unseen.highlight.any? %>
+      <p class="about-whats-new-updated"><%= l(:text_redmine_about_whats_new_updated) %></p>
+    <% end %>
   </div>
-  <div class="about-whats-new-body wiki"><%= RedmineAbout.markdown_html(notes.release.markdown) %></div>
+  <div class="about-whats-new-body wiki"><%= RedmineAbout::WhatsNew.highlighted_html(notes, unseen.highlight, l(:label_redmine_about_new_item)) %></div>
   <form method="dialog" class="about-whats-new-buttons">
     <% if User.current.admin? %>
       <%= link_to l(:label_redmine_about_full_change_log), redmine_about_path, class: 'about-whats-new-more' %>
@@ -20,6 +24,8 @@
     if (!d || typeof d.showModal !== 'function') return;
     d.addEventListener('click', function(e) { if (e.target === d) d.close(); });
     d.showModal();
-    d.querySelector('.about-whats-new-body').scrollTop = 0;
+    var first = d.querySelector('.about-whats-new-body li.about-new');
+    if (first) first.scrollIntoView({ block: 'center' });
+    else d.querySelector('.about-whats-new-body').scrollTop = 0;
   })();
 <% end %>

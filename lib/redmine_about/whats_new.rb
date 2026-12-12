@@ -12,13 +12,19 @@ require 'digest'
 
 module RedmineAbout
   # The "What's new" dialog: each user sees the running version's change log once, on the first page
-  # they open after the image changes (a new user, on their first page after signing in). What they
-  # last saw is kept in their preferences, keyed on the version and the notes' text, so notes edited
-  # in a rebuilt release, or a dev build's growing Unreleased section, show again.
+  # they open after the image changes (a new user, on their first page after signing in).
+  #
+  # The user's preferences keep the version they last saw and a fingerprint of each list item in its
+  # notes. When items are added to or changed in that same version later (a rebuilt release, a dev
+  # build's growing Unreleased section), the dialog shows again with those items highlighted. Edits
+  # that change no list item don't bring it back.
   module WhatsNew
-    PREF = :redmine_about_seen_notes
+    PREF = :redmine_about_seen
 
-    Notes = Struct.new(:version, :release, :key, keyword_init: true)
+    # html: the notes rendered once; items: a fingerprint per top-level list item, in page order
+    Notes = Struct.new(:version, :release, :html, :items, keyword_init: true)
+    # What one user gets: the notes and the fingerprints to highlight (none for a new version)
+    Unseen = Struct.new(:notes, :highlight, keyword_init: true)
 
     module_function
 
@@ -26,18 +32,41 @@ module RedmineAbout
       (Setting.plugin_redmine_about || {})['whats_new'].to_s != '0'
     end
 
-    # The notes this user hasn't seen yet, or nil
+    # What this user hasn't seen yet, or nil
     def unseen_for(user)
       return unless enabled? && user&.logged? && !user.must_change_password?
 
       notes = current
-      notes if notes && user.pref[PREF] != notes.key
+      return unless notes
+
+      seen = user.pref[PREF]
+      return Unseen.new(notes: notes, highlight: []) unless seen.is_a?(Hash) && seen['version'] == notes.version
+
+      fresh = notes.items - Array(seen['items'])
+      Unseen.new(notes: notes, highlight: fresh) if fresh.any?
     end
 
     def mark_seen(user, notes)
       pref = user.pref
-      pref[PREF] = notes.key
+      pref[PREF] = { 'version' => notes.version, 'items' => notes.items.uniq }
       pref.save
+    end
+
+    # The notes' HTML with the given items marked: a class on the <li> and a badge in front of it
+    def highlighted_html(notes, highlight, badge)
+      return notes.html if highlight.empty?
+
+      fragment = Nokogiri::HTML::DocumentFragment.parse(notes.html)
+      list_items(fragment).each do |li|
+        next unless highlight.include?(fingerprint(li))
+
+        li['class'] = [li['class'], 'about-new'].compact.join(' ')
+        span = Nokogiri::XML::Node.new('span', fragment.document)
+        span['class'] = 'about-new-badge'
+        span.content = badge
+        li.prepend_child(span)
+      end
+      fragment.to_html.html_safe # rubocop:disable Rails/OutputSafety
     end
 
     # The running version's notes, or nil without build info or a change log section for it.
@@ -55,8 +84,18 @@ module RedmineAbout
       release = version && Changelog.load(dir).release_for(version)
       return unless release&.markdown.present?
 
-      Notes.new(version: version, release: release,
-                key: "#{version}/#{Digest::SHA256.hexdigest(release.markdown)[0, 12]}")
+      html = RedmineAbout.markdown_html(release.markdown)
+      items = list_items(Nokogiri::HTML::DocumentFragment.parse(html)).map { |li| fingerprint(li) }
+      Notes.new(version: version, release: release, html: html, items: items)
+    end
+
+    # Top-level list items: each bullet under a heading. A changed sub-item changes its parent's text.
+    def list_items(fragment)
+      fragment.children.select { |n| %w[ul ol].include?(n.name) }.flat_map { |list| list.element_children.select { |n| n.name == 'li' } }
+    end
+
+    def fingerprint(li)
+      Digest::SHA256.hexdigest(li.text.squish)[0, 12]
     end
   end
 end

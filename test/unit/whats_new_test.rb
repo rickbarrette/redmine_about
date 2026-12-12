@@ -21,18 +21,19 @@ class WhatsNewUnitTest < ActiveSupport::TestCase
   def test_unseen_until_marked_seen
     user = User.find(2)
     with_info_dir(build: sample_build, changelog: SAMPLE_CHANGELOG) do
-      notes = RedmineAbout::WhatsNew.unseen_for(user)
-      assert_equal '2026.12.0', notes.version
-      assert_match %r{\A2026\.12\.0/\h{12}\z}, notes.key
-      RedmineAbout::WhatsNew.mark_seen(user, notes)
+      unseen = RedmineAbout::WhatsNew.unseen_for(user)
+      assert_equal '2026.12.0', unseen.notes.version
+      assert_equal 1, unseen.notes.items.size
+      assert_empty unseen.highlight, 'a new version highlights nothing'
+      RedmineAbout::WhatsNew.mark_seen(user, unseen.notes)
       assert_nil RedmineAbout::WhatsNew.unseen_for(User.find(2))
     end
   end
 
   def test_dev_build_uses_unreleased_notes
     with_info_dir(build: sample_build(version: '2026.12.1-dev'), changelog: SAMPLE_CHANGELOG) do
-      notes = RedmineAbout::WhatsNew.unseen_for(User.find(2))
-      assert notes.release.unreleased?
+      unseen = RedmineAbout::WhatsNew.unseen_for(User.find(2))
+      assert unseen.notes.release.unreleased?
     end
   end
 
@@ -46,5 +47,47 @@ class WhatsNewUnitTest < ActiveSupport::TestCase
     with_info_dir(changelog: SAMPLE_CHANGELOG) do
       assert_nil RedmineAbout::WhatsNew.unseen_for(User.find(2))
     end
+  end
+
+  def test_items_added_to_the_same_version_are_highlighted
+    user = User.find(2)
+    with_info_dir(build: sample_build, changelog: FOLD_V1) do |dir|
+      RedmineAbout::WhatsNew.mark_seen(user, RedmineAbout::WhatsNew.unseen_for(user).notes)
+
+      write_changelog(dir, FOLD_V1.sub('Runs on Redmine 7.0.4.', 'Runs on Redmine 7.0.5.'))
+      assert_nil RedmineAbout::WhatsNew.unseen_for(User.find(2)), 'text outside the lists changed'
+
+      write_changelog(dir, FOLD_V1.sub("- **Chat**: voice\n", "- **Chat**: voice\n- **Calendar**: drag\n")
+                                  .sub('- Old fix', '- Old fix, reworded'))
+      unseen = RedmineAbout::WhatsNew.unseen_for(User.find(2))
+      assert_equal 2, unseen.highlight.size
+      html = RedmineAbout::WhatsNew.highlighted_html(unseen.notes, unseen.highlight, 'New')
+      doc = Nokogiri::HTML::DocumentFragment.parse(html)
+      marked = doc.css('li.about-new').map { |li| li.text.squish }
+      assert_equal ['NewCalendar: drag', 'NewOld fix, reworded with a sub-item'], marked
+      assert_equal 2, doc.css('li.about-new > span.about-new-badge').size
+      assert_equal 1, doc.css('li:not(.about-new)').count { |li| li.text.include?('voice') }
+    end
+  end
+
+  FOLD_V1 = <<~MD.freeze
+    ## 2026.12.0 - 2026-12-10
+
+    Runs on Redmine 7.0.4.
+
+    ### New
+    - **Chat**: voice
+
+    ### Fixed
+    - Old fix
+      - with a sub-item
+  MD
+
+  private
+
+  def write_changelog(dir, text)
+    File.write(File.join(dir, 'CHANGELOG.md'), text)
+    t = Time.now + rand(1000) + 1
+    File.utime(t, t, File.join(dir, 'CHANGELOG.md'))
   end
 end

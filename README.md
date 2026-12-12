@@ -15,7 +15,7 @@ The page is for admins only. Every user gets a **What's new** dialog once after 
 
 The first page each signed-in user opens after the image changes shows the running version's change log section in a dialog, once. New users see it after their first sign-in. Admins also get a link to the full change log. It's left off the sign-in, password and two-factor pages, and off the About page itself.
 
-What a user last saw is kept in their preferences, keyed on the version and the text of its notes. Editing a release's notes in a rebuild, or adding to a development build's `## Unreleased` section, shows the dialog again. Images without build information or without a change log section for their version show nothing.
+Each user's preferences keep the version they last saw and a fingerprint of each list item in its notes. When items are added to or reworded in that same version later (a release rebuilt with more notes folded in, or a development build's growing `## Unreleased` section), the dialog shows again, scrolled to the first new item, with the new and changed items highlighted and marked **New**. A change to a sub-item marks its parent. Edits outside the lists don't bring the dialog back. Images without build information or without a change log section for their version show nothing.
 
 Turn it off in **Administration › Plugins › Redmine About plugin › Configure**.
 
