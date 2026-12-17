@@ -12,7 +12,9 @@ require 'digest'
 
 module RedmineAbout
   # The "What's new" dialog: each user sees the running version's change log once, on the first page
-  # they open after the image changes (a new user, on their first page after signing in).
+  # they open after the image changes. A user made after the running image was built (a new shop's
+  # owner, a new hire) joined on this version: nothing in it is new to them, so the notes are
+  # marked seen without the dialog, and they get it from the next update on.
   #
   # The user's preferences keep the version they last saw and a fingerprint of each list item in its
   # notes. When items are added to or changed in that same version later (a rebuilt release, a dev
@@ -22,7 +24,7 @@ module RedmineAbout
     PREF = :redmine_about_seen
 
     # html: the notes rendered once; items: a fingerprint per top-level list item, in page order
-    Notes = Struct.new(:version, :release, :html, :items, keyword_init: true)
+    Notes = Struct.new(:version, :release, :html, :items, :built_at, keyword_init: true)
     # What one user gets: the notes and the fingerprints to highlight (none for a new version)
     Unseen = Struct.new(:notes, :highlight, keyword_init: true)
 
@@ -40,10 +42,20 @@ module RedmineAbout
       return unless notes
 
       seen = user.pref[PREF]
-      return Unseen.new(notes: notes, highlight: []) unless seen.is_a?(Hash) && seen['version'] == notes.version
+      unless seen.is_a?(Hash)
+        return mark_seen(user, notes) && nil if joined_on_this_version?(user, notes)
+
+        return Unseen.new(notes: notes, highlight: [])
+      end
+      return Unseen.new(notes: notes, highlight: []) unless seen['version'] == notes.version
 
       fresh = notes.items - Array(seen['items'])
       Unseen.new(notes: notes, highlight: fresh) if fresh.any?
+    end
+
+    # Made after the running image was built (unknown without a build time: they see the dialog)
+    def joined_on_this_version?(user, notes)
+      notes.built_at.present? && user.created_on.present? && user.created_on > notes.built_at
     end
 
     def mark_seen(user, notes)
@@ -80,13 +92,14 @@ module RedmineAbout
     end
 
     def load(dir)
-      version = BuildInfo.load(dir).version
+      build = BuildInfo.load(dir)
+      version = build.version
       release = version && Changelog.load(dir).release_for(version)
       return unless release&.markdown.present?
 
       html = RedmineAbout.markdown_html(release.markdown)
       items = list_items(Nokogiri::HTML::DocumentFragment.parse(html)).map { |li| fingerprint(li) }
-      Notes.new(version: version, release: release, html: html, items: items)
+      Notes.new(version: version, release: release, html: html, items: items, built_at: build.built_at)
     end
 
     # Top-level list items: each bullet under a heading. A changed sub-item changes its parent's text.

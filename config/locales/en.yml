@@ -30,6 +30,6 @@ en:
   label_redmine_about_full_change_log: "Full change log"
   button_redmine_about_got_it: "Got it"
   setting_redmine_about_whats_new: "Show what's new after an update"
-  text_redmine_about_whats_new_info: "Each user sees the running version's change log once, on the first page they open after the image is updated (new users after their first sign-in)."
+  text_redmine_about_whats_new_info: "Each user sees the running version's change log once, on the first page they open after the image is updated (users made after the image was built skip that version's notes)."
   label_redmine_about_new_item: "New"
   text_redmine_about_whats_new_updated: "Updated since you last saw it: new and changed items are highlighted."

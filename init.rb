@@ -15,7 +15,7 @@ Redmine::Plugin.register :redmine_about do
   name 'Redmine About plugin'
   author 'Rick Barrette'
   description "An admin About page: the image's version, build, run time and change log; a What's new dialog after each update"
-  version '2026.12.2'
+  version '2026.12.3'
   url 'https://github.com/rickbarrette/redmine_about'
   author_url 'https://barrettefabrication.com'
   requires_redmine version_or_higher: '7.0.0'

@@ -13,7 +13,7 @@ The page is for admins only. Every user gets a **What's new** dialog once after 
 
 ## What's new dialog
 
-The first page each signed-in user opens after the image changes shows the running version's change log section in a dialog, once. New users see it after their first sign-in. Admins also get a link to the full change log. It's left off the sign-in, password and two-factor pages, and off the About page itself.
+The first page each signed-in user opens after the image changes shows the running version's change log section in a dialog, once. Users made after the running image was built (a new shop's owner, a new hire) skip that version's notes, since nothing in it is new to them; they get the dialog from the next update on. Admins also get a link to the full change log. It's left off the sign-in, password and two-factor pages, and off the About page itself.
 
 Each user's preferences keep the version they last saw and a fingerprint of each list item in its notes. When items are added to or reworded in that same version later (a release rebuilt with more notes folded in, or a development build's growing `## Unreleased` section), the dialog shows again, scrolled to the first new item, with the new and changed items highlighted and marked **New**. A change to a sub-item marks its parent. Edits outside the lists don't bring the dialog back. Images without build information or without a change log section for their version show nothing.
 

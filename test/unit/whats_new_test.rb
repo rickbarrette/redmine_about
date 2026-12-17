@@ -30,6 +30,27 @@ class WhatsNewUnitTest < ActiveSupport::TestCase
     end
   end
 
+  def test_a_user_made_after_the_build_skips_this_versions_notes
+    with_info_dir(build: sample_build, changelog: SAMPLE_CHANGELOG) do |dir|
+      user = User.find(2)
+      user.update_column(:created_on, Time.utc(2026, 12, 11)) # after built_at, 2026-12-10 14:05
+      assert_nil RedmineAbout::WhatsNew.unseen_for(user), 'joined on this version'
+      assert_equal '2026.12.0', User.find(2).pref[RedmineAbout::WhatsNew::PREF]['version'], 'marked seen'
+
+      File.write(File.join(dir, 'build.json'), sample_build(version: '2026.12.1', built_at: '2026-12-12T09:00:00Z').to_json)
+      unseen = RedmineAbout::WhatsNew.unseen_for(User.find(2))
+      assert_equal '2026.12.1', unseen&.notes&.version, 'the next update shows'
+    end
+  end
+
+  def test_a_user_made_before_the_build_still_sees_it
+    with_info_dir(build: sample_build, changelog: SAMPLE_CHANGELOG) do
+      user = User.find(2)
+      user.update_column(:created_on, Time.utc(2026, 12, 9))
+      assert RedmineAbout::WhatsNew.unseen_for(user)
+    end
+  end
+
   def test_dev_build_uses_unreleased_notes
     with_info_dir(build: sample_build(version: '2026.12.1-dev'), changelog: SAMPLE_CHANGELOG) do
       unseen = RedmineAbout::WhatsNew.unseen_for(User.find(2))
